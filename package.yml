@@ -1,5 +1,5 @@
 package: cloud.lazycat.app.navidrome
-version: 0.65.0
+version: 0.65.1
 name: Navidrome
 description: Navidrome 是一款开源、轻量级的自托管音乐流媒体服务器
 homepage: https://github.com/navidrome/navidrome
