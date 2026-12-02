@@ -6,7 +6,7 @@ source:
     revision: b2debbb31c4c75cfede0c9f757c1abd03de476d4
     tag: v0.65.0
 fingerprint: sha256:210916c495e7ca1163d4346b944e8e43828f5e66739896267ffac880356e418c
-status: packaged
+status: submitted
 images:
     - id: navidrome
       source_ref: docker.io/deluan/navidrome:0.65.0@sha256:318fc74c90d9483804c937c1e7c3481430f5e55f737026677413dc2f9183c975
@@ -77,3 +77,18 @@ application:
 
         …
 packaged_at: 2026-12-02T02:29:37.696256898Z
+reviews:
+    - id: 24546
+      source:
+        kind: git
+        version: 0.65.0
+        ref: refs/tags/v0.65.0
+        revision: b2debbb31c4c75cfede0c9f757c1abd03de476d4
+        tag: v0.65.0
+      fingerprint: sha256:210916c495e7ca1163d4346b944e8e43828f5e66739896267ffac880356e418c
+      application_version: 0.65.1
+      lpk_sha256: 5a9dc96ce0b40047dec9e96c3b9bce732d5eb4c158213ef224e67e6a9810cd96
+      status: waiting
+      created_at: 2026-12-02T02:30:02.816Z
+      submitted_at: 2026-12-02T02:30:02.94776725Z
+      checked_at: 2026-12-02T02:30:02.947767955Z
