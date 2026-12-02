@@ -1,0 +1,28 @@
+package: cloud.lazycat.app.navidrome
+version: 0.65.0
+name: Navidrome
+description: Navidrome 是一款开源、轻量级的自托管音乐流媒体服务器
+homepage: https://github.com/navidrome/navidrome
+author: Navidrome
+license: GPL-3.0
+min_os_version: 1.5.0
+permissions:
+  required:
+    - document.read
+  optional:
+    - document.write
+    - net.internet
+locales:
+  zh-CN:
+    name: Navidrome
+    description: Navidrome 是一款开源、轻量级的自托管音乐流媒体服务器
+    usage: |
+      把音乐放入网盘的 Music 文件夹，Navidrome 会扫描该目录。
+      首次使用请创建此实例的管理员账号。微服会在成功登录后记住凭据，密码修改成功后自动更新。
+      Subsonic 客户端使用此实例的访问地址及 Navidrome 账号。账号、歌单和收藏保存在本实例的数据目录。
+  en-US:
+    name: Navidrome
+    description: Navidrome is a lightweight, open-source, self-hosted music streaming server.
+    usage: |
+      Add music to the Music folder on your LazyCat drive. Create an administrator account on first use.
+      LazyCat remembers successful sign-ins and password changes. Use this instance's URL and your Navidrome account in Subsonic clients.

@@ -1,0 +1,73 @@
+usage: |
+  首次使用请建立管理员账号。将音乐放入个人网盘 Music 文件夹。
+application:
+  subdomain: navidrome
+  multi_instance: true
+  public_path:
+    - /rest
+  routes:
+    - /=http://navidrome:4533
+  injects:
+    - id: navidrome-native-request
+      'on': request
+      auth_required: true
+      when:
+        - /auth/login
+        - /auth/createAdmin
+        - /api/user/*
+      do:
+        - src: file:///lzcapp/pkg/content/lazycat-injects/native-request.js
+    - id: navidrome-native-response
+      'on': response
+      auth_required: true
+      when:
+        - /auth/login
+        - /auth/createAdmin
+        - /api/user/*
+      do:
+        - src: file:///lzcapp/pkg/content/lazycat-injects/native-response.js
+    - id: navidrome-native-login
+      'on': browser
+      auth_required: true
+      when:
+        - /app/
+      do:
+        - src: file:///lzcapp/pkg/content/lazycat-injects/native-browser.js
+    - id: lazycat-file-bridge
+      'on': request
+      auth_required: true
+      when:
+        - /__lazycat_file_bridge/*
+      do:
+        - src: file:///lzcapp/pkg/content/lazycat-injects/file-bridge.js
+          params:
+            appDomain: '{{ .S.AppDomain }}'
+            boxDomain: '{{ .S.BoxDomain }}'
+    - id: open-save-chooser
+      'on': browser
+      auth_required: true
+      when:
+        - /*
+      do:
+        # Based on the official chooser, upstream SHA-256
+        # 4da22e7d0b3167de57a63cb5f31af13a2e98292a17c344ca71bce70331d453b5.
+        - src: file:///lzcapp/pkg/content/lazycat-injects/lzc-file-chooser-inject.js
+          params:
+            locale: auto
+            diskRoot: /_lzc/files/home
+            fileBridgeRoot: /__lazycat_file_bridge
+services:
+  navidrome:
+    # Upstream linux/amd64: docker.io/deluan/navidrome:0.65.0@sha256:318fc74c90d9483804c937c1e7c3481430f5e55f737026677413dc2f9183c975
+    image: registry.lazycat.cloud/peter/deluan/navidrome:2f614e4ca2b7e3bb
+    environment:
+      - ND_PORT=4533
+      - ND_DATAFOLDER=/data
+      - ND_MUSICFOLDER=/music
+      - ND_CONFIGFILE=/data/navidrome.toml
+      - ND_CACHEFOLDER=/data/cache
+    binds:
+      - /lzcapp/var/navidrome:/data
+      - /lzcapp/run/mnt/home/Music:/music
+    healthcheck:
+      test_url: http://navidrome:4533/ping
