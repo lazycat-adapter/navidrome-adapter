@@ -1,52 +1,64 @@
 version: 2
 source:
     kind: git
-    version: 0.65.0
-    ref: refs/tags/v0.65.0
-    revision: b2debbb31c4c75cfede0c9f757c1abd03de476d4
-    tag: v0.65.0
-fingerprint: sha256:210916c495e7ca1163d4346b944e8e43828f5e66739896267ffac880356e418c
-status: submitted
+    version: 0.66.0
+    ref: refs/tags/v0.66.0
+    revision: 759695ae53a36c004b48eb7ba3ddc2b87765c092
+    tag: v0.66.0
+fingerprint: sha256:99affab119bc8d1119377386652aae2e5baa0fff3a97903ae7652701cdf01ca8
+status: packaged
 images:
     - id: navidrome
-      source_ref: docker.io/deluan/navidrome:0.65.0@sha256:318fc74c90d9483804c937c1e7c3481430f5e55f737026677413dc2f9183c975
-      source_digest: sha256:318fc74c90d9483804c937c1e7c3481430f5e55f737026677413dc2f9183c975
-      runtime_ref: registry.lazycat.cloud/peter/deluan/navidrome:2f614e4ca2b7e3bb
+      source_ref: docker.io/deluan/navidrome:0.66.0@sha256:a8be146ef3f85378c6fa7797b0f86f2d426d4c5d38c67fb3e239dde95346994d
+      source_digest: sha256:a8be146ef3f85378c6fa7797b0f86f2d426d4c5d38c67fb3e239dde95346994d
+      runtime_ref: registry.lazycat.cloud/peter/deluan/navidrome:374b56d98a3c208b
 application:
     package: cloud.lazycat.app.navidrome
-    version: 0.65.1
-    lpk_sha256: 5a9dc96ce0b40047dec9e96c3b9bce732d5eb4c158213ef224e67e6a9810cd96
+    version: 0.66.0
+    lpk_sha256: f45e9b4595f713b409b1035c071e13d4643e36306990e88979ec215947cce0b7
     changelog: |-
-        Upstream 0.65.1
-        This release fixes **ten security vulnerabilities** reported through our GitHub Security Advisory program, so please upgrade as soon as you can. Docker images now also have an official home on Docker Hub: **`navidrome/navidrome`**. The `deluan/navidrome` and GHCR images are still published with the same tags, so you can switch whenever you like.
+        Upstream 0.66.0
+        This release fixes **nine security vulnerabilities** reported through our GitHub Security Advisory program, two of them rated High, so please upgrade as soon as you can.
 
-        This release also adds **OpenSubsonic API key authentication**, so clients can sign in with a revocable per-player key instead of your password, and **per-library Persistent ID settings**, so each library can group albums its own way without re-tagging. Albums in Recently Added are now ordered by when Navidrome first found them, and plugins get **streams** for working with large files and HTTP bodies without loading them into memory. There are also three new themes, a Date Format setting, internet radio in the Jellyfin API, and many fixes across transcoding, playlists, search and the UI.
+        It also brings **single sign-on through plugins**: a plugin can now add a "Sign in with X" button to the login page, and the new [OIDC Login plugin](https://github.com/navidrome/oidc-plugin) uses it to connect Navidrome to any OpenID Connect provider (Authelia, Authentik, Keycloak, Nextcloud and others). Two new options go with it: `HidePasswordLogin` and `AutoCreateUsers`. Plugins also get their own **private SQLite database**, and admins can now **limit the hosts each plugin can reach**. Deezer now supplies **album covers**, M3U playlist imports are much faster on large libraries, and there is a new **FreeBSD** binary. There are also many fixes across the scanner, transcoding, the Jellyfin API and the UI, and more progress on the experimental API v1.
+
+        ## ⚠️ Heads-up: Deezer may close its public API
+
+        Deezer [said](https://en.deezercommunity.com/features-feedback-44/permission-to-use-deezer-30-second-previews-in-a-music-quiz-game-app-not-video-83699) that it is reviewing access to its public API, and users report that it may close as soon as January 2027. Navidrome's `deezer` agent uses this API, and it is first in the default `Agents` list. If Deezer closes it, Navidrome will no longer get artist images, album covers, artist biographies, similar artists or top songs from Deezer. The rest of Navidrome keeps working.
+
+        - ListenBrainz (in the default `Agents`) still gives similar artists and top songs.
+        - Last.fm gives album covers and artist biographies, if your API key still has metadata access. Add `lastfm` to `Agents` to use it.
+        - No built-in agent gives artist images without Deezer. Put an `artist.*` image in each artist folder, or use a metadata plugin.
+
+        We will follow this and update Navidrome when Deezer shares more details.
 
         ## ⚠️ Breaking Changes / Migration Notes
 
-        - **Last.fm is no longer a default metadata agent.** The default `Agents` value is now `deezer,listenbrainz`, because Last.fm is changing its API so that free API keys can only scrobble. Last.fm scrobbling is not affected. If your API key still has metadata access, add `lastfm` back to `Agents`. ([#6571](https://github.com/navidrome/navidrome/pull/6571))
-        - **Recently Added now uses the scan time by default.** Before, an album's "date added" was the oldest birth time of its files, so albums with old files that were only recently added did not show at the top. The new `RecentlyAddedBy` option (`scan`, `birth` or `modtime`) controls this for albums and songs, and for the Subsonic and Jellyfin `created` timestamps. `RecentlyAddedByModTime` is deprecated: `true` maps to `modtime`. ([#6545](https://github.com/navidrome/navidrome/pull/6545))
-        - **New default album Persistent ID, for new libraries only.** The default `PID.Album` no longer includes `releasedate`, so albums that mix M4A or WMA files with MP3 or FLAC files are no longer split in two. Existing libraries keep the old spec as a per-library override, so their album IDs do not change. To regroup a library with mixed formats, clear its "Album grouping" override in the library settings. This starts a full rescan of that library. ([#6473](https://github.com/navidrome/navidrome/pull/6473))
-        - **Movement number and count need a full scan.** They are now read from ID3 `MVIN` and MP4 tags, but existing files only get them after a full scan. ([#6357](https://github.com/navidrome/navidrome/pull/6357))
-        - **`setRating` rejects values outside 0 to 5,** as the Subsonic spec says. Before, any integer was stored and could skew the average rating other users see. ([#6413](https://github.com/navidrome/navidrome/pull/6413) by [@ump45nose](https://github.com/ump45nose))
+        - **The database stores all dates in a new format.** The first start after the upgrade converts every timestamp to UTC, which fixes date filters and sorts that were off by the server's UTC offset. This can take some seconds on a large library. Back up your database first: older versions cannot read the converted database. ([#6706](https://github.com/navidrome/navidrome/pull/6706))
+        - **Run a full scan to get all the fixes in this release.** A full scan fixes artist sizes that were counted once per role ([#6354](https://github.com/navidrome/navidrome/pull/6354)), and stores the right codec names for Matroska files and a bit depth of 0 for AAC and WMA files ([#6756](https://github.com/navidrome/navidrome/pull/6756)). Tags that are not valid UTF-8 are now read as Windows-1252, so `Beyonc�` becomes `Beyoncé`. After a full scan, artists and albums without MusicBrainz IDs whose names had a `�` get new IDs, so stars and ratings on those artists are lost ([#6701](https://github.com/navidrome/navidrome/pull/6701)).
+        - **Smart playlists may change order.** Smart playlists sorted by title, album, artist, album artist or date added now use the same sort as the song list: sort tags, and case-insensitive. A descending album sort (`-album`) also reverses the disc and track order inside each album. ([#6673](https://github.com/navidrome/navidrome/pull/6673))
+        - **`EnableDownloads = false` now also blocks downloads in the Jellyfin API.** Feishin in Jellyfin mode plays untranscoded songs from the download route, so with downloads off it cannot play them. Turn on transcoding in Feishin, or use its Navidrome mode. ([#6643](https://github.com/navidrome/navidrome/pull/6643))
+        - **Windows: `PlaylistsPath` patterns now work as on Linux.** `\` separators now work, but `*` and `Playlists*` now match only one folder level. Use `**` to include subfolders. In `navidrome.ini`, put quotes around a `PlaylistsPath` that has `;` or ends with `\`. ([#6281](https://github.com/navidrome/navidrome/pull/6281))
+        - **Behind a reverse proxy, `X-Forwarded-For` now wins** over `X-Real-IP` and `True-Client-IP`, and `X-Real-IP` wins over `True-Client-IP`. If your proxy sets only one of these headers, set the new `ClientIPHeader` option to that header. ([#6809](https://github.com/navidrome/navidrome/pull/6809), [#6811](https://github.com/navidrome/navidrome/pull/6811))
+        - **Remote artwork and plugins can no longer reach CGNAT addresses (`100.64.0.0/10`, used by Tailscale)** or other addresses that are not routable on the internet. ([#6813](https://github.com/navidrome/navidrome/pull/6813))
+        - **Subsonic `getAlbumList`, `getAlbumList2`, `getRandomSongs` and `getSongsByGenre` return an empty list for a `size` of 0 or less.** Before, they returned every row. `getTopSongs` now returns at most 500 songs. ([#6810](https://github.com/navidrome/navidrome/pull/6810))
+        - **Deezer placeholder images.** Artists that already have a Deezer silhouette image, and albums with no external cover found, do not look again by themselves. Run `navidrome artwork reprocess --all`, or refresh each item. ([#6691](https://github.com/navidrome/navidrome/pull/6691))
+        - **`navidrome plugin edit --users` stored the wrong values in older versions.** If you used it to give a plugin access to users, run the command again. ([#6793](https://github.com/navidrome/navidrome/pull/6793))
 
         ## Security
 
         This release fixes several reported vulnerabilities. We thank the security researchers who responsibly disclosed them.
 
-        - **Reverse-proxy authentication accepted on cross-site requests.** With `ExtAuth` enabled, any web page the user visited could send requests that the proxy signed in, so it could create admin accounts and read data through Subsonic JSONP. The native and Subsonic APIs now ignore the proxy user header on requests started by another site, and the Subsonic API also ignores it for JSONP. Medium, CVSS 6.8. ([GHSA-3hm7-69hm-4hf2](https://github.com/navidrome/navidrome/security/advisories/GHSA-3hm7-69hm-4hf2), [af8d557b9](https://github.com/navidrome/navidrome/commit/af8d557b9)) Reported by [@dylanzonix](https://github.com/dylanzonix).
-        - **Stored XSS through non-image artwork files.** A cover or artist image in the music folder that was really HTML or SVG was served with a type the browser could run as a page in the Navidrome origin. Artwork responses now keep the content type only when it is an image, and send a sandbox Content Security Policy. Medium, CVSS 6.8. ([GHSA-p925-5546-cm9h](https://github.com/navidrome/navidrome/security/advisories/GHSA-p925-5546-cm9h), [3238825c8](https://github.com/navidrome/navidrome/commit/3238825c8)) Reported by [@fonsow](https://github.com/fonsow).
-        - **SQL injection through an admin-created user ID.** Creating a user kept a client-supplied `id`, and some queries placed the logged-in user's ID directly in the SQL text. The server now always generates user IDs, and those queries bind the IDs as SQL arguments. Medium, CVSS 6.5. ([GHSA-gx9x-2w9v-v2xp](https://github.com/navidrome/navidrome/security/advisories/GHSA-gx9x-2w9v-v2xp), [5bcd989bc](https://github.com/navidrome/navidrome/commit/5bcd989bc)) Reported by [@espro](https://github.com/espro).
-        - **Memory exhaustion through M3U playlist import.** A playlist upload had no size or entry limit, so one large file could make the server run out of memory. Uploads are now limited to 32 MiB and 50,000 entries. Other playlist endpoints and JSON request bodies (play queue, Quick Connect, admin routes) are also bounded now. Medium, CVSS 6.5. ([GHSA-m3j8-3976-825c](https://github.com/navidrome/navidrome/security/advisories/GHSA-m3j8-3976-825c), [a0c0992b4](https://github.com/navidrome/navidrome/commit/a0c0992b4), [#6505](https://github.com/navidrome/navidrome/pull/6505), [#6506](https://github.com/navidrome/navidrome/pull/6506)) Reported by [@hwi-yong](https://github.com/hwi-yong).
-        - **No message size limit on the Jellyfin API WebSocket.** A signed-in user could send very large messages to `/socket` and exhaust server memory. Messages are now limited to 64 KiB. Medium, CVSS 6.5. ([GHSA-gp4g-w3gv-xx8j](https://github.com/navidrome/navidrome/security/advisories/GHSA-gp4g-w3gv-xx8j), [74f60e987](https://github.com/navidrome/navidrome/commit/74f60e987)) Reported by [@chrisdebian](https://github.com/chrisdebian).
-        - **Arbitrary file deletion through the radio image field.** An admin could set a radio station's image to a path outside the image folder, and replacing or deleting that image removed the target file. The radio REST API no longer lets clients set the uploaded image path. Medium, CVSS 5.5. ([GHSA-qr9q-rh4p-x3wh](https://github.com/navidrome/navidrome/security/advisories/GHSA-qr9q-rh4p-x3wh), [fb93a4cfa](https://github.com/navidrome/navidrome/commit/fb93a4cfa)) Reported by [@thaidn](https://github.com/thaidn).
-        - **Non-admin users could change radio cover images.** The admin check ran after the image file was already written or deleted. The check now runs first. Medium, CVSS 4.3. ([GHSA-8957-8hcp-m77v](https://github.com/navidrome/navidrome/security/advisories/GHSA-8957-8hcp-m77v), [fb93a4cfa](https://github.com/navidrome/navidrome/commit/fb93a4cfa)) Reported by [@senti-man](https://github.com/senti-man).
-        - **Jukebox skipped the per-user library filter.** With the jukebox enabled for non-admin users, tracks from libraries the user cannot see could be loaded, exposing their metadata. Tracks are now loaded with the requesting user's library access. Low, CVSS 3.1. ([GHSA-mr2v-g4gx-px4m](https://github.com/navidrome/navidrome/security/advisories/GHSA-mr2v-g4gx-px4m), [afaabcba9](https://github.com/navidrome/navidrome/commit/afaabcba9)) Reported by [@d3do-23](https://github.com/d3do-23).
-        - **`getAvatar` exposed other users' Gravatar hashes.** With `EnableGravatar` on, it redirected to Gravatar for any username, which leaked the email hash and confirmed that the username exists. It now answers only for the logged-in user. Low, CVSS 3.1. ([GHSA-p6mr-46rr-2q46](https://github.com/navidrome/navidrome/security/advisories/GHSA-p6mr-46rr-2q46), [62256712f](https://github.com/navidrome/navidrome/commit/62256712f)) Reported by [@Hama1cco](https://github.com/Hama1cco).
-        - **Plugin storage limit ignored key size.** A plugin could store many keys with empty values and grow its storage past `maxSize`. Keys now count toward the limit. Low, CVSS 2.3. ([GHSA-f5v9-r3r2-225c](https://github.com/navidrome/navidrome/security/advisories/GHSA-f5v9-r3r2-225c), [f4cc73396](https://github.com/navidrome/navidrome/commit/f4cc73396)) Reported and fixed by [@kgarner7](https://github.com/kgarner7).
-        - Limit sidecar lyrics files to 1 MiB, so a huge `.lrc` file next to a song can no longer make the server run out of memory. Larger files are ignored with a warning. ([#6576](https://github.com/navidrome/navidrome/pull/6576) by [@deluan](https://github.com/deluan))
-        - Apply the library scope to every artist search path, so `search3` with `musicFolderId` no longer returns artists that exist only in another library. ([#6415](https://github.com/navidrome/navidrome/pull/6415) by [@ump45nose](https://github.com/ump45nose))
-        - Redact the Last.fm API key and secret and the Prometheus password in the debug configuration dump. ([#6233](https://github.com/navidrome/navidrome/pull/6233) by [@deluan](https://github.com/deluan))
+        - **Unauthenticated memory exhaustion through the Subsonic login limiter.** The limiter kept an entry for every username or API key it saw, valid or not, so a client sending many unique keys could make the server run out of memory. The table is now bounded, and successful logins use no memory. High, CVSS 7.5. ([GHSA-v77x-wpcv-x3r2](https://github.com/navidrome/navidrome/security/advisories/GHSA-v77x-wpcv-x3r2), [#6824](https://github.com/navidrome/navidrome/pull/6824)) Reported by [@ItzExotical](https://github.com/ItzExotical).
+        - **Unauthenticated memory exhaustion through compressed responses.** Each gzip response held its own writer of about 1 MB, with no limit on how many ran at once, also on routes that need no login. At most 32 gzip writers now run at once; other responses go out uncompressed. Event streams are no longer compressed, and `deflate` is no longer offered. High, CVSS 7.5. ([GHSA-gh69-92hg-2p5f](https://github.com/navidrome/navidrome/security/advisories/GHSA-gh69-92hg-2p5f), [#6823](https://github.com/navidrome/navidrome/pull/6823)) Reported by [@ItzExotical](https://github.com/ItzExotical).
+        - **Login rate limit bypass through a trusted reverse proxy.** Some proxies pass the client's own `X-Real-IP` or `True-Client-IP` header through unchanged, so a client could pick a new IP for each login attempt. `X-Forwarded-For` now wins, and the new `ClientIPHeader` option pins the one header to trust. Medium, CVSS 6.5. ([GHSA-rcmw-mcxr-x445](https://github.com/navidrome/navidrome/security/advisories/GHSA-rcmw-mcxr-x445), [#6809](https://github.com/navidrome/navidrome/pull/6809), [#6811](https://github.com/navidrome/navidrome/pull/6811)) Reported by [@ItzExotical](https://github.com/ItzExotical).
+        - **Memory exhaustion through large Jellyfin `/Items` pages.** A signed-in user could ask for a huge page window and make one request read whole tables into memory. A negative `StartIndex` could also crash the server. Page windows are now capped. Subsonic list endpoints also got the same limits. Medium, CVSS 6.5. ([GHSA-7rcv-fh2v-66r5](https://github.com/navidrome/navidrome/security/advisories/GHSA-7rcv-fh2v-66r5), [#6810](https://github.com/navidrome/navidrome/pull/6810)) Reported by [@qrn12580](https://github.com/qrn12580).
+        - **Memory exhaustion through large native API request bodies.** Any signed-in user could send a very large body to a native REST `POST` or `PUT` route, and the server held all of it in memory. These routes are now limited to 1 MiB, and the ListenBrainz link route to 64 KiB. Medium, CVSS 6.5. ([GHSA-p6hg-f9j6-2x8x](https://github.com/navidrome/navidrome/security/advisories/GHSA-p6hg-f9j6-2x8x), [#6814](https://github.com/navidrome/navidrome/pull/6814)) Reported by [@immanuwell](https://github.com/immanuwell).
+        - **Arbitrary file read through a symlinked lyrics file.** A lyrics file such as `song.lrc` that was a link to any file on the server was read and returned by `getLyricsBySongId`. Lyrics files must now resolve to a file inside the library. Medium, CVSS 5.3. ([GHSA-4f2p-2qw9-f6pr](https://github.com/navidrome/navidrome/security/advisories/GHSA-4f2p-2qw9-f6pr), [#6812](https://github.com/navidrome/navidrome/pull/6812)) Reported by [@GPLaider](https://github.com/GPLaider).
+        - **Arbitrary file read through a symlinked playlist image.** An M3U `#EXTALBUMARTURL` image or a playlist sidecar image that was a link could return any file on the server through `getCoverArt`. Playlist images must now resolve to a file inside the library. Medium, CVSS 5.3. ([GHSA-49hx-2hqj-3r35](https://github.com/navidrome/navidrome/security/advisories/GHSA-49hx-2hqj-3r35), [#6812](https://github.com/navidrome/navidrome/pull/6812)) Reported by [@IranianGhost](https://github.com/IranianGhost).
+        - **Plugin host guard bypass with IPv6 zones.** An IPv6 address with a zone suffix (for example `[::1%25lo]`) got past the plugin HTTP and WebSocket address checks, so a plugin could reach the server's loopback. Medium, CVSS 4.4. ([GHSA-rp5p-r4m3-67p5](https://github.com/navidrome/navidrome/security/advisories/GHSA-rp5p-r4m3-67p5), [39962aa14](https://github.com/navidrome/navidrome/commit/39962aa14)) Reported by [@mega-wave-inc](https://github.com/mega-wave-inc).
+        - **Outbound address guard allowed non-public ranges.** Remote artwork fetches and plugin requests could reach CGNAT addresses, and IPv6 forms such as 6to4 and NAT64 that carry a private IPv4 address. Only globally routable addresses are allowed now. Medium, CVSS 4.2. ([GHSA-689c-cmq8-32jv](https://github.com/navidrome/navidrome/security/advisories/GHSA-689c-cmq8-32jv), [#6813](https://github.com/navidrome/navidrome/pull/6813)) Reported by [@wyx98765](https://github.com/wyx98765).
+        - Stop plugins with read-only library access from emptying or creating files in the library. ([#6601](https://github.com/navidrome/navidrome/pull/6601) by [@deluan](https://github.com/deluan))
 
         > **Note:** The advisories linked above are still in **draft** on GitHub at the time of writing. Their links will become publicly accessible once the advisories are published. The fixes themselves are already included in this release.
 
@@ -54,29 +66,16 @@ application:
 
         | Status | Option | Description | Default |
         |--------|--------|-------------|---------|
-        | New | `RecentlyAddedBy` | Which date sets "recently added" for albums and songs: `scan`, `birth` or `modtime`. ([#6545](https://github.com/navidrome/navidrome/pull/6545)) | `scan` |
-        | New | `UIAppendRemixers` | Show remixers after the track artists in the UI Artist column. Set to `false` to hide them. ([#6504](https://github.com/navidrome/navidrome/pull/6504)) | `true` |
-        | New | `Scanner.RespectNoMedia` | Skip folders (and their subfolders) that contain a `.nomedia` file. ([#6139](https://github.com/navidrome/navidrome/pull/6139)) | `false` |
-        | New | `LastFM.MinScrobbleDuration` | Songs at or below this duration are not scrobbled to Last.fm. `0` scrobbles all songs. ([#5992](https://github.com/navidrome/navidrome/pull/5992)) | `30s` |
-        | New | `Plugins.MaxTaskDuration` | Upper limit for the run time of a plugin task. ([#6546](https://github.com/navidrome/navidrome/pull/6546)) | `1h` |
-        | Changed | `Agents` | `lastfm` is removed from the default. ([#6571](https://github.com/navidrome/navidrome/pull/6571)) | `deezer,listenbrainz` |
-        | Changed | `PID.Album` | `releasedate` is removed from the default, for new libraries only. ([#6473](https://github.com/navidrome/navidrome/pull/6473)) | `musicbrainz_albumid\|albumartistid,album,albumversion` |
-        | Deprecated | `RecentlyAddedByModTime` | Use `RecentlyAddedBy`. `true` maps to `modtime`. ([#6545](https://github.com/navidrome/navidrome/pull/6545)) | - |
+        | New | `HidePasswordLogin` | Hide the username and password form on the login page, for setups that use only plugin logins. It does not block password logins through the API, and `/app/#/login?password` still shows the form. ([#6766](https://github.com/navidrome/navidrome/pull/6766)) | `false` |
+        | New | `AutoCreateUsers` | Let plugin logins and `ExtAuth` create users that do not exist yet. Set to `false` to allow only existing users. ([#6772](https://github.com/navidrome/navidrome/pull/6772)) | `true` |
+        | New | `ClientIPHeader` | The one header to read the client IP from, when the request comes from a proxy in `ExtAuth.TrustedSources`. Empty uses `X-Forwarded-For`, then `X-Real-IP`, then `True-Client-IP`. ([#6811](https://github.com/navidrome/navidrome/pull/6811)) | `""` |
+        | New | `EnableReportRealPaths` | Set to `false` to stop the Subsonic API from sending real file paths to non-admin users, even when their player has "Report Real Path" on. ([#6710](https://github.com/navidrome/navidrome/pull/6710)) | `true` |
+        | New | `Tags.<name>.Browsable` | Whether API v1 lists the values of this tag. Experimental. ([#6738](https://github.com/navidrome/navidrome/pull/6738)) | per tag |
 
-        For a complete list of all configuration options, see the [Configuration Options](https://www.navidrome.org/docs/usage/configuration-options/) documentation.
-
-        ## UI
-        - Add a "Played" filter to the album list. ([#6207](https://github.com/navidrome/navidrome/pull/6207) by [@daviddavo](https://github.com/daviddavo))
-        - Add Solarized Light and Solarized Dark themes. ([#6280](https://github.com/navidrome/navidrome/pull/6280) by [@Rucolastico](https://github.com/Rucolastico))
-        - Add the Cave theme. ([#6374](https://github.com/navidrome/navidrome/pull/6374) by [@tcarrondo](https://github.com/tcarrondo))
-        - Add a Date Format setting, to show dates in the format of the UI language or of the browser. ([#6263](https://github.com/navidrome/navidrome/pull/6263) by [@deluan](https://github.com/deluan))
-        - Add a volume control to the share player. ([#6451](https://github.com/navidrome/navidrome/pull/6451) by [@deluan](https://github.com/deluan))
-        - Add the `UIAppendRemixers` option, to hide remixers from the Artist column. ([#6504](https://github.com/navidrome/navidrome/pull/6504) by [@deluan](https://github.com/deluan))
-        - Show each performer sub-role (for example, each instrument) on its own row in Get Info. ([#6526](https://github.com/navidrome/navidrome/pull/6526) by [@deluan](https://github.com/deluan))
-        - Show read-only values in edit forms as dimmed inputs that match the theme. ([#6238](https://github.com/navidrome/navidro
+        For a complete list of all configuration options, see the [Configuration Options](https://www
 
         …
-packaged_at: 2026-12-02T02:29:37.696256898Z
+packaged_at: 2026-12-23T11:46:09.522970006Z
 reviews:
     - id: 24546
       source:

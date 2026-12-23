@@ -59,8 +59,8 @@ application:
 services:
   navidrome:
     # Upstream linux/amd64: docker.io/deluan/navidrome:0.65.0@sha256:318fc74c90d9483804c937c1e7c3481430f5e55f737026677413dc2f9183c975
-    # upstream: docker.io/deluan/navidrome:0.65.0@sha256:318fc74c90d9483804c937c1e7c3481430f5e55f737026677413dc2f9183c975
-    image: registry.lazycat.cloud/peter/deluan/navidrome:2f614e4ca2b7e3bb
+    # upstream: docker.io/deluan/navidrome:0.66.0@sha256:a8be146ef3f85378c6fa7797b0f86f2d426d4c5d38c67fb3e239dde95346994d
+    image: registry.lazycat.cloud/peter/deluan/navidrome:374b56d98a3c208b
     environment:
       - ND_PORT=4533
       - ND_DATAFOLDER=/data
